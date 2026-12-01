@@ -20,15 +20,15 @@ const signalPanelSettings = {
       panel_signal_colour: colourOption("Signalfremhævning", "signal_box")
     },
     "Vurdering": {
-      // Reagér/Studér/Observér for den seneste periode, med forklaringen
-      // under. Forklaringen hører til vurderingen og kan ikke vises uden den.
+      // Statusfeltet (grøn/rød/gul) og den forklarende tekst er uafhængige,
+      // så brugeren frit kan vise enten element eller begge.
       panel_show_assessment: {
-        ...toggleOption("Vis vurdering", true),
-        description: "Viser vurderingen (Reagér, Studér eller Observér) øverst i signalpanelet."
+        ...toggleOption("Vis vurderingsstatus", true),
+        description: "Viser overskriften VURDERING og statusfeltet Reagér, Studér eller Observér."
       },
       panel_show_assessment_text: {
-        ...toggleOption("Vis forklaring under vurderingen", true),
-        description: "Den længere forklaringstekst under statusfeltet. Kan kun ændres, når Vis vurdering er slået til."
+        ...toggleOption("Vis vurderingstekst", true),
+        description: "Viser forklaringen til den seneste procesvurdering. Kan vises uafhængigt af statusfeltet."
       }
     },
     "Etiketter": {

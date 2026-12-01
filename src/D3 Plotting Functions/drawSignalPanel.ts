@@ -234,7 +234,12 @@ export default function drawSignalPanel(selection: svgBaseType, visualObj: Visua
     ? buildSignalPanelBlocks(perGroupStats, settings, enabled)
     : [];
 
-  const assessment = visualObj.plotProperties.showSignalPanel && settings.panel_show_assessment
+  const showAssessmentStatus = visualObj.plotProperties.showSignalPanel
+    && settings.panel_show_assessment;
+  const showAssessmentText = visualObj.plotProperties.showSignalPanel
+    && settings.panel_show_assessment_text;
+  const assessment = visualObj.plotProperties.showSignalPanel
+    && (showAssessmentStatus || showAssessmentText)
     ? visualObj.viewModel.getLatestProcessAssessment()
     : null;
   if (blocks.length === 0 && assessment === null) {
@@ -358,37 +363,43 @@ export default function drawSignalPanel(selection: svgBaseType, visualObj: Visua
     const assessmentIntro: string = sections[1] ?? "";
     runHelpText = sections.find(section => section.startsWith("OM RUN-CHARTS")) ?? "";
 
-    // The title is followed directly by the assessment heading. The
-    // description uses the same full width as the statistics table below.
-    cursor += textGap;
-    if (fits(cursor + labelLine)) {
-      appendText(panel, "VURDERING", left, cursor + style.labelSize,
-        style.labelSize, style.textColour, "start").style("font-weight", "bold");
-      cursor += labelLine + 2;
+    // Status (heading + coloured badge) and explanatory paragraph are
+    // independent. Either can be shown without the other.
+    if (showAssessmentStatus) {
+      cursor += textGap;
+      if (fits(cursor + labelLine)) {
+        appendText(panel, "VURDERING", left, cursor + style.labelSize,
+          style.labelSize, style.textColour, "start").style("font-weight", "bold");
+        cursor += labelLine + 2;
+      }
+      const statusSize: number = Math.max(10, Math.min(style.numberSize, 18));
+      if (fits(cursor + statusSize * 1.5)) {
+        const statusColours: Record<string, string> = {
+          "Reagér": "#C62828", "Studér": "#B7791F", "Observér": "#2E7D32"
+        };
+        const fill: string = highContrast ? palette.foregroundColour
+          : (statusColours[assessment.status] ?? HEADER_COLOUR);
+        const textColour: string = highContrast ? palette.backgroundColour : SIGNAL_TEXT_COLOUR;
+        const statusGroup = panel.append("g").classed("process-assessment", true);
+        const statusText = appendText(statusGroup, assessment.status.toUpperCase(), left + 7,
+          cursor + statusSize, statusSize, textColour, "start").style("font-weight", "bold");
+        const statusWidth: number = measureText(statusText,
+          assessment.status.length * statusSize * CHAR_WIDTH, style.headless);
+        statusGroup.insert("rect", () => statusText.node())
+          .attr("x", left).attr("y", cursor + 1)
+          .attr("width", Math.min(right - left, statusWidth + 14))
+          .attr("height", statusSize * 1.35).attr("rx", 2).style("fill", fill);
+        cursor += statusSize * 1.35 + textGap;
+      }
     }
-    const statusSize: number = Math.max(10, Math.min(style.numberSize, 18));
-    if (fits(cursor + statusSize * 1.5)) {
-      const statusColours: Record<string, string> = {
-        "Reagér": "#C62828", "Studér": "#B7791F", "Observér": "#2E7D32"
-      };
-      const fill: string = highContrast ? palette.foregroundColour
-        : (statusColours[assessment.status] ?? HEADER_COLOUR);
-      const textColour: string = highContrast ? palette.backgroundColour : SIGNAL_TEXT_COLOUR;
-      const statusGroup = panel.append("g").classed("process-assessment", true);
-      const statusText = appendText(statusGroup, assessment.status.toUpperCase(), left + 7,
-        cursor + statusSize, statusSize, textColour, "start").style("font-weight", "bold");
-      const statusWidth: number = measureText(statusText,
-        assessment.status.length * statusSize * CHAR_WIDTH, style.headless);
-      statusGroup.insert("rect", () => statusText.node())
-        .attr("x", left).attr("y", cursor + 1)
-        .attr("width", Math.min(right - left, statusWidth + 14))
-        .attr("height", statusSize * 1.35).attr("rx", 2).style("fill", fill);
-      cursor += statusSize * 1.35 + textGap;
-    }
-    if (settings.panel_show_assessment_text && assessmentIntro !== ""
-        && fits(cursor + panelTextSize * LINE_HEIGHT)) {
-      cursor = appendWrappedText(panel, assessmentIntro, left, cursor + panelTextSize,
-        textWidth, panelTextSize, style.labelColour) + textGap;
+    if (showAssessmentText && assessmentIntro !== "") {
+      // When the status is hidden, keep a small separation from the panel
+      // title and start the explanatory paragraph directly in its place.
+      if (!showAssessmentStatus) cursor += textGap;
+      if (fits(cursor + panelTextSize * LINE_HEIGHT)) {
+        cursor = appendWrappedText(panel, assessmentIntro, left, cursor + panelTextSize,
+          textWidth, panelTextSize, style.labelColour) + textGap;
+      }
     }
 
   }

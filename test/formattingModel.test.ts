@@ -92,8 +92,7 @@ describe("FormattingModel — Signal Panel card", () => {
     });
 });
 
-// Forklaringen under vurderingen hører til vurderingen: er vurderingen slået
-// fra, vises knappen gråtonet frem for at forsvinde.
+// Statusfeltet og vurderingsteksten kan slås til/fra uafhængigt.
 describe("FormattingModel — Vurdering toggles", () => {
     const slicesWith = (panelOverrides: Record<string, unknown>): any[] => {
         const base = JSON.parse(JSON.stringify(defaultSettings));
@@ -115,14 +114,15 @@ describe("FormattingModel — Vurdering toggles", () => {
         expect(find(slices, "panel_show_assessment_text").control.properties.value).toBe(true);
     });
 
-    it("keeps the explanation toggle usable while the assessment is on", () => {
-        expect(find(slicesWith({}), "panel_show_assessment_text").disabled).toBeFalsy();
-        expect(find(slicesWith({}), "panel_show_assessment").disabled).toBeFalsy();
+    it("keeps both toggles enabled when the status is off", () => {
+        const slices = slicesWith({ panel_show_assessment: false });
+        expect(find(slices, "panel_show_assessment_text").disabled).toBeFalsy();
+        expect(find(slices, "panel_show_assessment").disabled).toBeFalsy();
     });
 
-    it("greys out the explanation toggle when the assessment is off", () => {
-        const slices = slicesWith({ panel_show_assessment: false });
-        expect(find(slices, "panel_show_assessment_text").disabled).toBe(true);
+    it("keeps both toggles enabled when the explanation is off", () => {
+        const slices = slicesWith({ panel_show_assessment_text: false });
+        expect(find(slices, "panel_show_assessment_text").disabled).toBeFalsy();
         expect(find(slices, "panel_show_assessment").disabled).toBeFalsy();
     });
 });

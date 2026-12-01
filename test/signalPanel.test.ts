@@ -272,21 +272,34 @@ describe("Signal panel", () => {
     expect(svg().querySelector(".signal-panel .assessment-description")).toBeTruthy();
   });
 
-  it("drops the whole assessment, but keeps the table, when Vis vurdering is off", () => {
-    render(visual, 800, 500, { panel_show_assessment: false });
+  it("shows only the explanation when the assessment status is off", () => {
+    render(visual, 800, 500, { panel_show_assessment: false, panel_show_assessment_text: true });
+    const texts: string[] = Array.from(svg().querySelectorAll(".signal-panel text"))
+                                 .map(t => t.textContent ?? "");
+    expect(texts).not.toContain("VURDERING");
+    expect(svg().querySelector(".signal-panel .process-assessment")).toBeNull();
+    expect(svg().querySelector(".signal-panel .assessment-description")).toBeTruthy();
+    expect(texts).toContain("FORVENTET");
+  });
+
+  it("shows only the status when the explanation is off", () => {
+    render(visual, 800, 500, { panel_show_assessment: true, panel_show_assessment_text: false });
+    const texts: string[] = Array.from(svg().querySelectorAll(".signal-panel text"))
+                                 .map(t => t.textContent ?? "");
+    expect(texts).toContain("VURDERING");
+    expect(svg().querySelector(".signal-panel .process-assessment")).toBeTruthy();
+    expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
+    expect(texts).toContain("FORVENTET");
+  });
+
+  it("hides both assessment elements when both toggles are off", () => {
+    render(visual, 800, 500, { panel_show_assessment: false, panel_show_assessment_text: false });
     const texts: string[] = Array.from(svg().querySelectorAll(".signal-panel text"))
                                  .map(t => t.textContent ?? "");
     expect(texts).not.toContain("VURDERING");
     expect(svg().querySelector(".signal-panel .process-assessment")).toBeNull();
     expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
     expect(texts).toContain("FORVENTET");
-    expect(texts).toContain("STATISTISK PROCESKONTROL (SPC)");
-  });
-
-  it("an explanation setting left on does not bring the assessment back", () => {
-    render(visual, 800, 500, { panel_show_assessment: false, panel_show_assessment_text: true });
-    expect(svg().querySelector(".signal-panel .process-assessment")).toBeNull();
-    expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
   });
 
   it("drops only the explanation when Vis forklaring er slået fra", () => {
