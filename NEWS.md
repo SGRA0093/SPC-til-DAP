@@ -2,6 +2,13 @@
 
 ## Ikke udgivet
 
+## 1.0.0.6
+
+### Ændringer siden v1.0.0.5
+
+* Add dynamic Power BI theme colours to DAPSPC
+* Add independent assessment visibility settings
+
 ## 1.0.0.5
 
 ### Ændringer siden v1.0.0.4
