@@ -1,12 +1,15 @@
 /**
  * Date formatting module compatible with QuickJS (no Intl support)
  *
- * Provides locale-aware date formatting for en-GB and en-US locales only.
+ * Provides locale-aware date formatting for da-DK, en-GB and en-US only.
  * This module replaces Intl.DateTimeFormat.formatToParts() with a custom
  * implementation using native JavaScript Date methods.
  */
 
 import isNullOrUndefined from "./isNullOrUndefined";
+
+/** Landestandarder, som tabellerne nedenfor har navne til. */
+export type DateLocale = "en-GB" | "en-US" | "da-DK";
 
 /**
  * Date format options matching a subset of Intl.DateTimeFormatOptions
@@ -32,7 +35,8 @@ export interface DatePartsRecord {
  * Weekday names in short format (3 letters)
  * Index corresponds to Date.getDay() return value (0 = Sunday)
  */
-const weekdayShort: Record<"en-GB" | "en-US", string[]> = {
+const weekdayShort: Record<DateLocale, string[]> = {
+  "da-DK": ["søn", "man", "tirs", "ons", "tors", "fre", "lør"],
   "en-GB": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   "en-US": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 };
@@ -41,7 +45,8 @@ const weekdayShort: Record<"en-GB" | "en-US", string[]> = {
  * Weekday names in long format (full name)
  * Index corresponds to Date.getDay() return value (0 = Sunday)
  */
-const weekdayLong: Record<"en-GB" | "en-US", string[]> = {
+const weekdayLong: Record<DateLocale, string[]> = {
+  "da-DK": ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"],
   "en-GB": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
   "en-US": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 };
@@ -50,7 +55,8 @@ const weekdayLong: Record<"en-GB" | "en-US", string[]> = {
  * Month names in short format (3 letters)
  * Index corresponds to Date.getMonth() return value (0 = January)
  */
-const monthShort: Record<"en-GB" | "en-US", string[]> = {
+const monthShort: Record<DateLocale, string[]> = {
+  "da-DK": ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
   "en-GB": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   "en-US": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 };
@@ -59,7 +65,9 @@ const monthShort: Record<"en-GB" | "en-US", string[]> = {
  * Month names in long format (full name)
  * Index corresponds to Date.getMonth() return value (0 = January)
  */
-const monthLong: Record<"en-GB" | "en-US", string[]> = {
+const monthLong: Record<DateLocale, string[]> = {
+  "da-DK": ["januar", "februar", "marts", "april", "maj", "juni",
+            "juli", "august", "september", "oktober", "november", "december"],
   "en-GB": ["January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"],
   "en-US": ["January", "February", "March", "April", "May", "June",
@@ -74,7 +82,7 @@ const monthLong: Record<"en-GB" | "en-US", string[]> = {
  * according to the specified locale and formatting options.
  *
  * @param date - The Date object to format
- * @param locale - The locale to use for formatting ("en-GB" or "en-US")
+ * @param locale - The locale to use for formatting ("da-DK", "en-GB" or "en-US")
  * @param options - Formatting options specifying which components to include and how to format them
  * @returns Object containing formatted date component strings (empty string if not requested)
  *
@@ -102,7 +110,7 @@ const monthLong: Record<"en-GB" | "en-US", string[]> = {
  */
 export default function formatDateParts(
   date: Date | undefined,
-  locale: "en-GB" | "en-US",
+  locale: DateLocale,
   options: DateFormatOptions
 ): DatePartsRecord {
   // Initialize all components as empty strings

@@ -84,7 +84,8 @@ describe("FormattingModel — Signal Panel card", () => {
 
         ["show_panel", "panel_width", "panel_hide_below_width", "panel_periods",
          "panel_show_n_useful", "panel_show_assessment",
-         "panel_show_assessment_text", "label_longest_run", "label_crossings",
+         "panel_show_assessment_text", "panel_assessment_text_size",
+         "label_longest_run", "label_crossings",
          "label_beyond_limits", "label_n_useful", "ttip_show_signals",
          "ttip_label_expected"].forEach(name => {
             expect(props).toContain(name);

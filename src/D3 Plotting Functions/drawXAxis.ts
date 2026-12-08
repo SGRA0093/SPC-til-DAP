@@ -23,7 +23,7 @@ function hideOverlappingTickLabels(labels: SVGGraphicsElement[]): void {
 }
 
 function getDateLocale(visualObj: Visual): string {
-  return visualObj.viewModel.inputSettings.settings[0].dates.date_format_locale || "en-GB";
+  return visualObj.viewModel.inputSettings.settings[0].dates.date_format_locale || "da-DK";
 }
 
 function formatDateTick(date: Date, locale: string): string {

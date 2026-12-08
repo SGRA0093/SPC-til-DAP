@@ -2,6 +2,20 @@
 
 ## Ikke udgivet
 
+### Ændringer
+
+* **Månedsnavne og datoer på dansk.** Aksens månedsnavne ("juli", "oktober")
+  blev skrevet på engelsk, fordi indstillingen Landestandard kun havde
+  en-GB og en-US og stod på en-GB. Power BI's egne felter og diagrammer
+  følger rapportens sprog, men visualen formaterer selv. Der er nu en
+  dansk landestandard (da-DK), som er standarden, med danske ugedage og
+  måneder også i tooltips og tabel. En rapport, der har gemt en
+  landestandard, beholder den. En rapport, der aldrig har ændret den, får nu
+  dansk.
+* **Vurderingstekstens størrelse er en indstilling.** Forklaringsteksten
+  under vurderingen var fast 12 px. Den kan nu sættes under Signalpanel →
+  Vurdering → Vurderingstekstens størrelse (8-24, standard 12).
+
 ## 1.0.0.6
 
 ### Ændringer siden v1.0.0.5

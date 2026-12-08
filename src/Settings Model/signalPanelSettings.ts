@@ -29,7 +29,8 @@ const signalPanelSettings = {
       panel_show_assessment_text: {
         ...toggleOption("Vis vurderingstekst", true),
         description: "Viser forklaringen til den seneste procesvurdering. Kan vises uafhængigt af statusfeltet."
-      }
+      },
+      panel_assessment_text_size: numberOption("Vurderingstekstens størrelse", 12, { min: 8, max: 24 })
     },
     "Etiketter": {
       label_expected: textOption("Kolonne: forventet", "Forventet"),

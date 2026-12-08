@@ -138,6 +138,9 @@
         "panel_show_assessment_text": {
           "type" : { "bool" : true }
         },
+        "panel_assessment_text_size": {
+          "type" : { "numeric" : true }
+        },
         "panel_title": {
           "type" : { "text" : true }
         },

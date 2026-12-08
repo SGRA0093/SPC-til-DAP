@@ -286,3 +286,36 @@ describe("formatDateParts", () => {
     });
   });
 });
+
+describe("formatDateParts — dansk (da-DK)", () => {
+  // 15. januar 2024 var en mandag.
+  const date = new Date(2024, 0, 15);
+
+  it("skriver ugedage og måneder på dansk", () => {
+    const result = formatDateParts(date, "da-DK", {
+      weekday: "long", day: "2-digit", month: "long", year: "numeric"
+    });
+    expect(result).toEqual({ weekday: "mandag", day: "15", month: "januar", year: "2024" });
+  });
+
+  it("har korte ugedage og måneder", () => {
+    const result = formatDateParts(date, "da-DK", { weekday: "short", month: "short" });
+    expect(result.weekday).toBe("man");
+    expect(result.month).toBe("jan");
+  });
+
+  it("har danske navne for alle tolv måneder og alle syv ugedage", () => {
+    const longMonths = Array.from({ length: 12 }, (_, m) =>
+      formatDateParts(new Date(2024, m, 1), "da-DK", { month: "long" }).month);
+    expect(longMonths).toEqual(["januar", "februar", "marts", "april", "maj", "juni",
+                                "juli", "august", "september", "oktober", "november", "december"]);
+    const weekdays = Array.from({ length: 7 }, (_, d) =>
+      formatDateParts(new Date(2024, 0, 7 + d), "da-DK", { weekday: "long" }).weekday);
+    expect(weekdays).toEqual(["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"]);
+  });
+
+  it("giver samme tal som de engelske landestandarder", () => {
+    const options = { day: "2-digit", month: "2-digit", year: "numeric" } as const;
+    expect(formatDateParts(date, "da-DK", options)).toEqual(formatDateParts(date, "en-GB", options));
+  });
+});

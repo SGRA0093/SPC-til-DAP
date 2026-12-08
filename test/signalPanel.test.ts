@@ -80,6 +80,24 @@ describe("Signal panel", () => {
     expect(Number(description.getAttribute("data-wrap-width"))).toBeCloseTo(expectedWidth, 4);
   });
 
+  it("lader rapportudvikleren bestemme vurderingsteksten størrelse", () => {
+    const sizeOf = (): string => (svg().querySelector(".signal-panel .assessment-description") as SVGTextElement)
+      .style.fontSize;
+
+    render(visual, 800, 500);
+    expect(sizeOf()).toBe("12px");
+
+    render(visual, 800, 500, { panel_assessment_text_size: 16 });
+    expect(sizeOf()).toBe("16px");
+
+    // Grænserne i formateringsruden: 8 til 24.
+    render(visual, 800, 500, { panel_assessment_text_size: 8 });
+    expect(sizeOf()).toBe("8px");
+
+    render(visual, 800, 500, { panel_assessment_text_size: 24 });
+    expect(sizeOf()).toBe("24px");
+  });
+
   it("renders a double-sized chart help icon", () => {
     render(visual, 800, 500);
     const circle = svg().querySelector(".signal-panel .chart-type-help circle");

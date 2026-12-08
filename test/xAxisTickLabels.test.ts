@@ -226,7 +226,7 @@ describe("Datoakse med måned- og årsniveau", () => {
     );
 
     expect(periodLabels).toHaveLength(24);
-    expect(periodLabels[0].textContent).toBe("january");
+    expect(periodLabels[0].textContent).toBe("januar");
     expect(periodLabels[0].getAttribute("transform")).toBe("rotate(-90)");
     expect(lowerMonthLabels).toHaveLength(0);
     expect(yearLabels.map(label => label.textContent)).toEqual(["2025", "2026"]);
@@ -319,7 +319,7 @@ describe("Datoakse med måned- og årsniveau", () => {
     ));
 
     expect(periodLabels.map(label => label.textContent)).toEqual([
-      "january", "february", "march", "january", "february", "march"
+      "januar", "februar", "marts", "januar", "februar", "marts"
     ]);
     expect(yearLabels.map(label => label.textContent)).toEqual(["2025", "2026"]);
     element.remove();
@@ -340,7 +340,7 @@ describe("Datoakse med måned- og årsniveau", () => {
     ));
 
     expect(periodLabels.map(label => label.textContent)).toEqual([
-      "january", "february", "march", "january", "february", "march"
+      "januar", "februar", "marts", "januar", "februar", "marts"
     ]);
     expect(yearLabels.map(label => label.textContent)).toEqual(["2025", "2026"]);
     element.remove();
@@ -361,7 +361,7 @@ describe("Datoakse med måned- og årsniveau", () => {
     ));
 
     expect(periodLabels.map(label => label.textContent)).toEqual([
-      "january", "february", "march", "january", "february", "march"
+      "januar", "februar", "marts", "januar", "februar", "marts"
     ]);
     expect(yearLabels.map(label => label.textContent)).toEqual(["2025", "2026"]);
     element.remove();
@@ -407,7 +407,7 @@ describe("Datoakse med måned- og årsniveau", () => {
     expect(dateLabels.map(label => label.textContent)).toEqual([
       "01-09-2025", "02-09-2025", "01-10-2025", "02-10-2025", "01-01-2026"
     ]);
-    expect(monthLabels.map(label => label.textContent)).toEqual(["september", "october", "january"]);
+    expect(monthLabels.map(label => label.textContent)).toEqual(["september", "oktober", "januar"]);
     expect(yearLabels.map(label => label.textContent)).toEqual(["2025", "2026"]);
     element.remove();
   });
@@ -469,7 +469,7 @@ describe("Datoakse med måned- og årsniveau", () => {
       ".xaxisgroup .date-hierarchy .year-label"
     ));
     expect(monthLabels.map(label => label.textContent)).toContain("september");
-    expect(monthLabels.map(label => label.textContent)).toContain("october");
+    expect(monthLabels.map(label => label.textContent)).toContain("oktober");
     expect(yearLabels.map(label => label.textContent)).toContain("2026");
     element.remove();
   });
@@ -495,7 +495,7 @@ describe("Datoakse med måned- og årsniveau", () => {
       ".xaxisgroup .date-hierarchy .month-label"
     ));
     expect(monthLabels.map(label => label.textContent)).toContain("september");
-    expect(monthLabels.map(label => label.textContent)).toContain("october");
+    expect(monthLabels.map(label => label.textContent)).toContain("oktober");
     element.remove();
   });
 
@@ -657,6 +657,35 @@ describe("Datoakse med måned- og årsniveau", () => {
 
     expect(Math.min(...boundaries.map(rect => rect.left))).toBeLessThanOrEqual(axisLine.left + 1);
     expect(Math.max(...boundaries.map(rect => rect.right))).toBeGreaterThanOrEqual(axisLine.right - 1);
+    element.remove();
+  });
+
+  it("skriver månedsnavnene på dansk som standard", () => {
+    const dates: Date[] = Array.from({ length: 40 }, (_, index) =>
+      new Date(2026, 8, index + 1));
+    const { element } = render(dates, 1100);
+
+    const months = Array.from(element.querySelectorAll<SVGTextElement>(".xaxisgroup .month-label"))
+      .map(label => (label.textContent ?? "").toLowerCase())
+      .filter(text => text !== "");
+    expect(months.some(text => text.startsWith("sep"))).toBe(true);
+    expect(months.some(text => text.startsWith("okt"))).toBe(true);
+    expect(months.some(text => text.startsWith("oct"))).toBe(false);
+    element.remove();
+  });
+
+  it("skriver månedsnavnene på engelsk, når landestandarden er sat til en-GB", () => {
+    const dates: Date[] = Array.from({ length: 40 }, (_, index) =>
+      new Date(2026, 8, index + 1));
+    const { element } = render(dates, 1100, settings => {
+      settings.dates.date_format_locale = "en-GB";
+    });
+
+    const months = Array.from(element.querySelectorAll<SVGTextElement>(".xaxisgroup .month-label"))
+      .map(label => (label.textContent ?? "").toLowerCase())
+      .filter(text => text !== "");
+    expect(months.some(text => text.startsWith("oct"))).toBe(true);
+    expect(months.some(text => text.startsWith("okt"))).toBe(false);
     element.remove();
   });
 });

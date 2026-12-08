@@ -8,7 +8,7 @@ import dateSettingsToFormatOptions from "../Functions/dateSettingsToFormatOption
 import parseInputDates from "../Functions/parseInputDates";
 import rep from "../Functions/rep";
 import isNullOrUndefined from "../Functions/isNullOrUndefined";
-import formatDateParts from "../Functions/formatDateParts";
+import formatDateParts, { type DateLocale } from "../Functions/formatDateParts";
 type TargetT = number[] | string[] | VisualTooltipDataItem[][];
 
 function formatKeys(col: powerbi.DataViewCategoryColumn[], inputSettings: settingsValueType, idxs: number[]): (string | undefined)[] {
@@ -34,9 +34,11 @@ function formatKeys(col: powerbi.DataViewCategoryColumn[], inputSettings: settin
   }
   const inputDates = parseInputDates(col, idxs);
   const formatOptions = dateSettingsToFormatOptions(inputSettings.dates);
-  const locale = inputSettings.dates.date_format_locale as "en-GB" | "en-US";
-  let day_elem: string = locale === "en-GB" ? "day" : "month";
-  let month_elem: string = locale === "en-GB" ? "month" : "day";
+  const locale = inputSettings.dates.date_format_locale as DateLocale;
+  // Kun amerikansk datoformat sætter måneden først; dansk og britisk sætter
+  // dagen først.
+  let day_elem: string = locale === "en-US" ? "month" : "day";
+  let month_elem: string = locale === "en-US" ? "day" : "month";
 
   for (let i = 0; i < n_keys; i++) {
     if (isNullOrUndefined(inputDates.dates[i])) {
