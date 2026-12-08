@@ -2,6 +2,8 @@
 
 ## Ikke udgivet
 
+## 1.0.0.7
+
 ### Ændringer
 
 * **Månedsnavne og datoer på dansk.** Aksens månedsnavne ("juli", "oktober")
