@@ -54,48 +54,39 @@ describe("Signal panel", () => {
     expect(bbox.y + bbox.height).toBeLessThanOrEqual(500);
   });
 
-  it("shows the assessment directly after the panel title and omits the natural-variation statistics paragraph", () => {
-    render(visual, 800, 500);
-    const texts: string[] = Array.from(svg().querySelectorAll(".signal-panel text"))
+  it("shows the assessment status directly after the panel title, with its explanation above the chart instead", () => {
+    render(visual, 1400, 900);
+    const texts = Array.from(svg().querySelectorAll(".signal-panel text"))
       .map(t => t.textContent ?? "");
     const titleIndex = texts.indexOf("STATISTISK PROCESKONTROL (SPC)");
     const assessmentIndex = texts.indexOf("VURDERING");
     expect(assessmentIndex).toBe(titleIndex + 1);
     expect(texts.some(text => text.includes("Faktisk / Forventet"))).toBe(false);
     expect(texts.some(text => text.includes("Længste forløb"))).toBe(false);
-    const description = svg().querySelector(".signal-panel .assessment-description") as SVGTextElement;
-    expect(description).toBeTruthy();
-    expect(description.style.fontSize).toBe("12px");
 
-    // The paragraph's wrap width must run from the panel title's left edge
-    // to the right edge of the table's final (actual) number column.
-    const panelTexts = Array.from(svg().querySelectorAll(".signal-panel text"));
-    const title = panelTexts.find(text => text.textContent === "STATISTISK PROCESKONTROL (SPC)")!;
-    const expectedHeader = panelTexts.find(text => text.textContent === "FORVENTET")!;
-    const actualHeader = panelTexts.find(text => text.textContent === "FAKTISK")!;
-    const expectedX = Number(expectedHeader.getAttribute("x"));
-    const actualX = Number(actualHeader.getAttribute("x"));
-    const tableRight = actualX + (actualX - expectedX) / 2;
-    const expectedWidth = tableRight - Number(title.getAttribute("x"));
-    expect(Number(description.getAttribute("data-wrap-width"))).toBeCloseTo(expectedWidth, 4);
+    // The explanatory paragraph is no longer in the panel.
+    expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
+    const description = svg().querySelector(".assessment-banner .assessment-description") as SVGTextElement;
+    expect(description).toBeTruthy();
+    expect(description.style.fontSize).toBe("26px");
   });
 
   it("lader rapportudvikleren bestemme vurderingsteksten størrelse", () => {
-    const sizeOf = (): string => (svg().querySelector(".signal-panel .assessment-description") as SVGTextElement)
+    const sizeOf = (): string => (svg().querySelector(".assessment-banner .assessment-description") as SVGTextElement)
       .style.fontSize;
 
-    render(visual, 800, 500);
+    render(visual, 1400, 900);
+    expect(sizeOf()).toBe("26px");
+
+    render(visual, 800, 500, { panel_assessment_text_size: 12 });
     expect(sizeOf()).toBe("12px");
 
-    render(visual, 800, 500, { panel_assessment_text_size: 16 });
-    expect(sizeOf()).toBe("16px");
-
-    // Grænserne i formateringsruden: 8 til 24.
+    // Grænserne i formateringsruden: 8 til 32.
     render(visual, 800, 500, { panel_assessment_text_size: 8 });
     expect(sizeOf()).toBe("8px");
 
-    render(visual, 800, 500, { panel_assessment_text_size: 24 });
-    expect(sizeOf()).toBe("24px");
+    render(visual, 1200, 900, { panel_assessment_text_size: 32 });
+    expect(sizeOf()).toBe("32px");
   });
 
   it("renders a double-sized chart help icon", () => {
@@ -122,7 +113,9 @@ describe("Signal panel", () => {
   });
 
   it("stacks every period when asked for all", () => {
-    render(visual, 800, 500, { panel_periods: "all" });
+    // The explanation above the chart and the larger default sizes (numbers
+    // 30, labels 12) leave less height for the panel than a small chart has.
+    render(visual, 1200, 900, { panel_periods: "all" });
     const texts: string[] = Array.from(svg().querySelectorAll(".signal-panel text"))
                                  .map(t => t.textContent ?? "");
     expect(texts).toContain("PERIODE 1");
@@ -287,7 +280,7 @@ describe("Signal panel", () => {
                                  .map(t => t.textContent ?? "");
     expect(texts).toContain("VURDERING");
     expect(svg().querySelector(".signal-panel .process-assessment")).toBeTruthy();
-    expect(svg().querySelector(".signal-panel .assessment-description")).toBeTruthy();
+    expect(svg().querySelector(".assessment-banner .assessment-description")).toBeTruthy();
   });
 
   it("shows only the explanation when the assessment status is off", () => {
@@ -296,7 +289,7 @@ describe("Signal panel", () => {
                                  .map(t => t.textContent ?? "");
     expect(texts).not.toContain("VURDERING");
     expect(svg().querySelector(".signal-panel .process-assessment")).toBeNull();
-    expect(svg().querySelector(".signal-panel .assessment-description")).toBeTruthy();
+    expect(svg().querySelector(".assessment-banner .assessment-description")).toBeTruthy();
     expect(texts).toContain("FORVENTET");
   });
 
@@ -306,7 +299,7 @@ describe("Signal panel", () => {
                                  .map(t => t.textContent ?? "");
     expect(texts).toContain("VURDERING");
     expect(svg().querySelector(".signal-panel .process-assessment")).toBeTruthy();
-    expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
+    expect(svg().querySelector(".assessment-banner .assessment-description")).toBeNull();
     expect(texts).toContain("FORVENTET");
   });
 
@@ -316,7 +309,7 @@ describe("Signal panel", () => {
                                  .map(t => t.textContent ?? "");
     expect(texts).not.toContain("VURDERING");
     expect(svg().querySelector(".signal-panel .process-assessment")).toBeNull();
-    expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
+    expect(svg().querySelector(".assessment-banner .assessment-description")).toBeNull();
     expect(texts).toContain("FORVENTET");
   });
 
@@ -326,7 +319,7 @@ describe("Signal panel", () => {
                                  .map(t => t.textContent ?? "");
     expect(texts).toContain("VURDERING");
     expect(svg().querySelector(".signal-panel .process-assessment")).toBeTruthy();
-    expect(svg().querySelector(".signal-panel .assessment-description")).toBeNull();
+    expect(svg().querySelector(".assessment-banner .assessment-description")).toBeNull();
     expect(texts).toContain("FORVENTET");
   });
 

@@ -13,11 +13,6 @@ type textSelectionType = d3.Selection<SVGTextElement, unknown, null, undefined>;
 // font so it reads as part of the report chrome rather than of the chart.
 const PANEL_FONT: string = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
 const TITLE_SIZE: number = 10;
-// Fallback size of the explanatory paragraph under the assessment status. The
-// size is a setting (panel_assessment_text_size); this is used only if the
-// setting is missing or not a usable number.
-const ASSESSMENT_TEXT_SIZE: number = 12;
-
 // Fixed greys rather than settings: the layout relies on the numbers being
 // lighter than the labels, and a signal inverting grey-on-white to
 // white-on-grey. Only the signal fill is user-adjustable.
@@ -123,35 +118,6 @@ function appendText(group: panelGroupType, text: string, x: number, y: number,
               .style("font-family", PANEL_FONT)
               .style("font-size", `${size}px`)
               .style("fill", colour);
-}
-
-/** Draw a paragraph as wrapped SVG text and return its next baseline. */
-function appendWrappedText(group: panelGroupType, text: string, x: number, y: number,
-                        maxWidth: number, size: number, colour: string): number {
-  const maxChars: number = Math.max(8, Math.floor(maxWidth / (size * 0.5)));
-  const lines: string[] = [];
-  text.split(/\s+/).filter(Boolean).forEach(word => {
-    const last: string | undefined = lines[lines.length - 1];
-    if (!last || `${last} ${word}`.length > maxChars) {
-      lines.push(word);
-    } else {
-      lines[lines.length - 1] = `${last} ${word}`;
-    }
-  });
-  const textSel = group.append("text")
-    .classed("assessment-description", true)
-    .attr("data-wrap-width", maxWidth)
-    .attr("x", x)
-    .attr("y", y)
-    .style("font-family", PANEL_FONT)
-    .style("font-size", `${size}px`)
-    .style("fill", colour);
-  lines.forEach((line, idx) => textSel.append("tspan")
-    .attr("x", x)
-    .attr("dy", idx === 0 ? 0 : size * LINE_HEIGHT)
-    .text(line));
-  // Estimate line height in headless mode; text is still emitted for export.
-  return y + Math.max(1, lines.length) * size * LINE_HEIGHT;
 }
 
 /**
@@ -269,7 +235,10 @@ export default function drawSignalPanel(selection: svgBaseType, visualObj: Visua
                        + inputSettings.canvas.right_padding
                        + visualObj.plotProperties.panelLabelGap;
   const right: number = svgWidth - RIGHT_INSET;
-  const top: number = inputSettings.canvas.upper_padding;
+  // The assessment explanation sits above the chart, across the whole width;
+  // the panel starts below it, level with the plot.
+  const top: number = inputSettings.canvas.upper_padding
+                      + (visualObj.plotProperties.assessmentBanner?.height ?? 0);
 
   // Nothing outside the strip is ever painted, whatever the label text.
   panel.append("clipPath")
@@ -349,27 +318,17 @@ export default function drawSignalPanel(selection: svgBaseType, visualObj: Visua
   // Keep a small reserved strip at the bottom for the chart-help icon.
   const panelContentBottom: number = svgHeight - 34;
   const fits = (bottom: number): boolean => bottom <= panelContentBottom;
-  // The assessment paragraph follows its own setting. The gaps around the
-  // heading and the status badge keep following the label size, as before.
-  const configuredTextSize: number = Number(settings.panel_assessment_text_size);
-  const panelTextSize: number = Number.isFinite(configuredTextSize) && configuredTextSize > 0
-    ? configuredTextSize
-    : ASSESSMENT_TEXT_SIZE;
   const textGap: number = Math.max(7.5, Math.min(style.labelSize, 10)) * 0.65;
-  // Match the description width to the complete table width, using the
-  // right edge of the final (actual) number column as the shared boundary.
-  const textWidth: number = Math.max(0, columns.actualX + columns.columnWidth / 2 - left);
 
   // The process assessment is shown in the panel. General chart guidance
   // remains available from the help icon.
   let runHelpText: string = "";
   if (assessment !== null) {
     const sections: string[] = assessment.text.split("\n\n");
-    const assessmentIntro: string = sections[1] ?? "";
     runHelpText = sections.find(section => section.startsWith("OM RUN-CHARTS")) ?? "";
 
-    // Status (heading + coloured badge) and explanatory paragraph are
-    // independent. Either can be shown without the other.
+    // Status (heading + coloured badge). The explanatory paragraph is
+    // independent of it and is drawn above the chart.
     if (showAssessmentStatus) {
       cursor += textGap;
       if (fits(cursor + labelLine)) {
@@ -397,16 +356,8 @@ export default function drawSignalPanel(selection: svgBaseType, visualObj: Visua
         cursor += statusSize * 1.35 + textGap;
       }
     }
-    if (showAssessmentText && assessmentIntro !== "") {
-      // When the status is hidden, keep a small separation from the panel
-      // title and start the explanatory paragraph directly in its place.
-      if (!showAssessmentStatus) cursor += textGap;
-      if (fits(cursor + panelTextSize * LINE_HEIGHT)) {
-        cursor = appendWrappedText(panel, assessmentIntro, left, cursor + panelTextSize,
-          textWidth, panelTextSize, style.labelColour) + textGap;
-      }
-    }
-
+    // The explanatory paragraph is drawn above the chart (drawAssessmentBanner),
+    // not in the panel.
   }
 
   // The former run-chart footer is now available from the help icon. The icon

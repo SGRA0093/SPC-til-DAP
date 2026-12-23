@@ -15,22 +15,23 @@ const signalPanelSettings = {
                                     "none", ["Kun seneste", "Alle (kompakt)"]),
       panel_show_n_useful: toggleOption("Vis antal brugbare observationer", false),
       panel_title: textOption("Paneltitel", "Statistisk proceskontrol (SPC)"),
-      panel_font_size: numberOption("Talstørrelse", 25, { min: 6, max: 60 }),
-      panel_label_size: numberOption("Etiketstørrelse", 9.5, { min: 4, max: 30 }),
+      panel_font_size: numberOption("Talstørrelse", 30, { min: 6, max: 60 }),
+      panel_label_size: numberOption("Etiketstørrelse", 12, { min: 4, max: 30 }),
       panel_signal_colour: colourOption("Signalfremhævning", "signal_box")
     },
     "Vurdering": {
-      // Statusfeltet (grøn/rød/gul) og den forklarende tekst er uafhængige,
-      // så brugeren frit kan vise enten element eller begge.
+      // Statusfeltet (rød/gul/grøn) står i panelet; den forklarende tekst står
+      // over grafen. De to er uafhængige, så brugeren frit kan vise enten
+      // element eller begge.
       panel_show_assessment: {
         ...toggleOption("Vis vurderingsstatus", true),
         description: "Viser overskriften VURDERING og statusfeltet Reagér, Studér eller Observér."
       },
       panel_show_assessment_text: {
         ...toggleOption("Vis vurderingstekst", true),
-        description: "Viser forklaringen til den seneste procesvurdering. Kan vises uafhængigt af statusfeltet."
+        description: "Viser forklaringen til den seneste procesvurdering i en stor tekst over grafen. Kan vises uafhængigt af statusfeltet."
       },
-      panel_assessment_text_size: numberOption("Vurderingstekstens størrelse", 12, { min: 8, max: 24 })
+      panel_assessment_text_size: numberOption("Vurderingstekstens størrelse", 26, { min: 8, max: 32 })
     },
     "Etiketter": {
       label_expected: textOption("Kolonne: forventet", "Forventet"),

@@ -14,6 +14,7 @@ import type { colourPaletteType } from "./viewModelClass";
 import scaleLinear from "../Functions/scaleLinear";
 import ptToPx from "../Functions/ptToPx";
 import insetDomain from "../Functions/insetDomain";
+import { assessmentIntro, buildAssessmentBanner, type assessmentBanner } from "../Functions/assessmentBanner";
 
 export type axisProperties = {
   lower: number,
@@ -56,6 +57,9 @@ export default class plotPropertiesClass {
   // af adjustPaddingForDateLabels, når en datoetiket ved første eller sidste
   // punkt ellers ville stikke ud over grafen. Nulstilles ved hver opdatering.
   xInset: { left: number, right: number } = { left: 0, right: 0 };
+  // Vurderingens forklaring øverst i visualen. Hører med her, fordi dens højde
+  // skubber plottet ned og derfor skal kendes, før y-aksen beregnes.
+  assessmentBanner: assessmentBanner | null = null;
 
   // Separate function so that the axis can be re-calculated on changes to padding
   initialiseScale(svgWidth: number, svgHeight: number): void {
@@ -108,6 +112,37 @@ export default class plotPropertiesClass {
     this.yScale = scaleLinear().domain([0, 1]).range([0, 1]) as unknown as d3.AxisScale<number>;
   }
 
+  /**
+   * Lægger vurderingens forklaring ud over grafen og returnerer den plads, den
+   * tager, så y-aksens øverste margen kan skubbes ned under den.
+   *
+   * Teksten følger signalpanelets regler: den vises kun, når panelet vises, og
+   * kun når "Vis vurderingstekst" er slået til.
+   */
+  reserveAssessmentBanner(options: VisualUpdateOptions,
+                          viewModel: viewModelClass,
+                          inputSettings: settingsValueType): number {
+    const settings = inputSettings.signal_panel;
+    if (!this.showSignalPanel || !settings.panel_show_assessment_text) {
+      return 0;
+    }
+    const assessment = viewModel.getLatestProcessAssessment();
+    if (assessment === null) {
+      return 0;
+    }
+    this.assessmentBanner = buildAssessmentBanner({
+      text: assessmentIntro(assessment.text),
+      size: Number(settings.panel_assessment_text_size) > 0 ? Number(settings.panel_assessment_text_size) : 26,
+      viewportWidth: options.viewport.width,
+      viewportHeight: options.viewport.height,
+      left: inputSettings.canvas.left_padding,
+      top: inputSettings.canvas.upper_padding,
+      rightInset: inputSettings.canvas.left_padding,
+      headless: viewModel.headless
+    });
+    return this.assessmentBanner?.height ?? 0;
+  }
+
   update(options: VisualUpdateOptions, viewModel: viewModelClass): void {
     const plotPoints: plotData[] = viewModel.plotPoints[0] as plotData[] ?? [];
     const controlLimits: controlLimitsObject = viewModel.controlLimits[0];
@@ -118,6 +153,7 @@ export default class plotPropertiesClass {
 
     this.displayPlot = plotPoints.length > 0;
     this.xInset = { left: 0, right: 0 };
+    this.assessmentBanner = null;
 
     let xLowerLimit: number | undefined = inputSettings.x_axis.xlimit_l;
     let xUpperLimit: number | undefined = inputSettings.x_axis.xlimit_u;
@@ -239,7 +275,7 @@ export default class plotPropertiesClass {
       lower: yLowerLimit as number,
       upper: yUpperLimit as number,
       start_padding: inputSettings.canvas.lower_padding + lowerLabelPadding,
-      end_padding: inputSettings.canvas.upper_padding,
+      end_padding: inputSettings.canvas.upper_padding + this.reserveAssessmentBanner(options, viewModel, inputSettings),
       colour: colorPalette.isHighContrast ? colorPalette.foregroundColour : inputSettings.y_axis.ylimit_colour,
       ticks: inputSettings.y_axis.ylimit_ticks,
       tick_size: `${yTickSize}pt`,

@@ -2,6 +2,27 @@
 
 ## Ikke udgivet
 
+### Ændringer
+
+* **Vurderingens forklaring står over grafen.** Teksten ("Diagrammet viser en
+  stabil proces med naturlig variation …") stod i lille skrift i
+  signalpanelet til højre. Den står nu øverst i visualen, over både grafen og
+  panelet, så den er det første, man læser. Grafen og panelet starter under
+  teksten. Statusfeltet (Reagér, Studér, Observér) og tallene står stadig i
+  panelet.
+* **Større tekst som standard.** Vurderingstekstens størrelse er hævet fra
+  12 til 26 px, og den kan sættes fra 8 til 32 under Signalpanel → Vurdering
+  → Vurderingstekstens størrelse. Panelets standarder er hævet, så det passer
+  til: Talstørrelse fra 25 til 30 og Etiketstørrelse fra 9,5 til 12.
+  Rapporter, der har gemt egne størrelser, beholder dem. Teksten brydes ud
+  fra den faktiske bredde og skubber grafen ned med præcis den højde, den
+  fylder.
+* **Teksten tager aldrig grafens plads.** Er visualen så lav, at teksten ville
+  fylde mere end 40 procent af højden, formindskes den trinvis (ned til
+  10 px); passer den stadig ikke, udelades den, så grafen ikke bliver trængt
+  ud. Teksten følger som før "Vis vurderingstekst" og vises kun, når
+  signalpanelet vises.
+
 ## 1.0.0.7
 
 ### Ændringer
