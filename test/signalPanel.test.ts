@@ -98,7 +98,12 @@ describe("Signal panel", () => {
   });
 
   it("shows the newest period with a heading and a signal box", () => {
-    render(visual, 800, 500);
+    // The label column is what is left of the panel after the two number
+    // columns, and the default sizes (numbers 30, labels 12) leave it narrow
+    // enough that fitText shortens a label with an ellipsis in a wide font.
+    // Whether "(MAKSIMUM)" fits then depends on the machine's font, so this
+    // test gives the panel room: it checks what is drawn, not font metrics.
+    render(visual, 800, 500, { panel_width: 400 });
     const texts: string[] = Array.from(svg().querySelectorAll(".signal-panel text"))
                                  .map(t => t.textContent ?? "");
     expect(texts).toContain("STATISTISK PROCESKONTROL (SPC)");
