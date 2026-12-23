@@ -2,6 +2,8 @@
 
 ## Ikke udgivet
 
+## 1.0.0.8
+
 ### Ændringer
 
 * **Vurderingens forklaring står over grafen.** Teksten ("Diagrammet viser en
